@@ -56,7 +56,7 @@ jobs:
           provenance: mode=max
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - uses: sigstore/cosign-installer@v4.1.3
+      - uses: sigstore/cosign-installer@v4.1.4
       - name: Sign the image digest (keyless)
         run: cosign sign --yes "ghcr.io/zyvorai/kavira@${{ steps.build.outputs.digest }}"
       - name: Cross-compile release binaries
