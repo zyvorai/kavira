@@ -24,7 +24,7 @@ import (
 )
 
 // version is stamped at build time: -ldflags "-X main.version=1.2.3".
-var version = "0.1.0"
+var version = "0.2.0"
 
 func main() {
 	if len(os.Args) < 2 {
