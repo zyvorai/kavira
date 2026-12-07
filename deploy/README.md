@@ -23,7 +23,7 @@ Without `--demo` the admin password is random, created once in `~/.kavira/env` (
 ```bash
 docker run -d --name kavira -p 127.0.0.1:8080:8080 \
   -e KAVIRA_ADMIN_PASSWORD='…' -e KAVIRA_SESSION_KEY="$(openssl rand -hex 32)" \
-  ghcr.io/zyvorai/kavira:0.1.0
+  ghcr.io/zyvorai/kavira:0.2.0
 ```
 
 Or `docker compose -f deploy/docker-compose.yml up -d` (fails fast if the secrets are missing). The image is distroless, runs as non-root, and has a `HEALTHCHECK` (`kavira healthcheck`).
@@ -46,8 +46,8 @@ Use a tagged release, not `main`.
 Release images are built by `.github/workflows/release.yml`, carry an SBOM and provenance, and are signed keyless with cosign:
 
 ```bash
-cosign verify ghcr.io/zyvorai/kavira:0.1.0 \
-  --certificate-identity https://github.com/zyvorai/kavira/.github/workflows/release.yml@refs/tags/v0.1.0 \
+cosign verify ghcr.io/zyvorai/kavira:0.2.0 \
+  --certificate-identity https://github.com/zyvorai/kavira/.github/workflows/release.yml@refs/tags/v0.2.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 

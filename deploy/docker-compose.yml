@@ -2,7 +2,7 @@
 # Set the two secrets in the environment or a .env file next to this file.
 services:
   kavira:
-    image: ghcr.io/zyvorai/kavira:${KAVIRA_VERSION:-0.1.0}
+    image: ghcr.io/zyvorai/kavira:${KAVIRA_VERSION:-0.2.0}
     # build: { context: .., args: { VERSION: dev } }   # uncomment to build locally
     restart: unless-stopped
     ports:

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-07
 
 - **Four new incident classes**, each a compiler template plus a loopback runner (no root, no network beyond `127.0.0.1`), with examples and equal console fixtures: `dns_failure` (UDP stub resolver, latency, NXDOMAIN, timeout, retries, cache), `certificate_expiry` (throwaway certificates, real TLS handshakes on a virtual clock, rotation window), `connection_pool_exhaustion` (bounded pool of real connections, optional leak) and `retry_storm` (capacity-limited server, synchronized retries, jitter with a cap). Arms run in order and the first that held is the repair; otherwise `repair_failed` with no package. Copy says reconstructed, `exact_replay` stays false. Details, determinism and rejected ideas (goroutine and fd exhaustion): `docs/CLASSES.md`.
 - **Toxiproxy-style network arms** for `network_timeout`: `jitter_ms`, `bandwidth_bps`, `reset_after_bytes`, `slow_close_ms`, `response_bytes`, all optional (old bundles unchanged), bounded and re-validated for repaired conditions. Repairs: remove a reset, or raise the timeout past delay + jitter + transfer + slow close.
