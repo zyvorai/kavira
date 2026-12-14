@@ -39,17 +39,18 @@ import (
 var fixtureFS embed.FS
 
 type Server struct {
-	mu       sync.Mutex
-	reports  map[string]compiler.Report
-	bundles  map[string]bundle.Bundle
-	audit    []Audit
-	key      []byte
-	password string
+	mu         sync.Mutex
+	reports    map[string]compiler.Report
+	bundles    map[string]bundle.Bundle
+	audit      []Audit
+	key        []byte
+	password   string
 	// demoGate is true while the documented default password is in use.
 	demoGate     bool
 	defaultKey   bool
 	secureCookie bool
 	stateDir     string // empty = in-memory only
+	webhookURL   string // empty = no webhook
 	// heavy admits one repeat/minimize run at a time; they really execute workloads.
 	heavy chan struct{}
 }
@@ -84,6 +85,7 @@ func newWithDir(dir string) *Server {
 	if password == "" {
 		password = defaultPassword
 	}
+	webhook := os.Getenv("KAVIRA_WEBHOOK_URL")
 	s := &Server{
 		reports:      map[string]compiler.Report{},
 		bundles:      map[string]bundle.Bundle{},
@@ -93,6 +95,7 @@ func newWithDir(dir string) *Server {
 		defaultKey:   usingDefaultKey,
 		secureCookie: os.Getenv("KAVIRA_COOKIE_SECURE") == "1",
 		stateDir:     dir,
+		webhookURL:   webhook,
 		heavy:        make(chan struct{}, 1),
 	}
 	if dir != "" {
@@ -148,6 +151,8 @@ func (s *Server) store(b bundle.Bundle, rep compiler.Report, action string) {
 			fmt.Fprintf(os.Stderr, "warning: could not save state to %s: %v\n", s.stateDir, err)
 		}
 	}
+	// Best-effort webhook; never blocks the request path.
+	go fireWebhook(s.webhookURL, b, rep)
 }
 
 // Listen serves plain HTTP until SIGINT or SIGTERM, then shuts down gracefully.
@@ -164,6 +169,9 @@ func Serve(opts Options) error {
 		dir = persistDir()
 	}
 	s := newWithDir(dir)
+	if opts.WebhookURL != "" {
+		s.webhookURL = opts.WebhookURL
+	}
 	if useTLS {
 		s.secureCookie = true // never send the session cookie over plain HTTP when we terminate TLS
 	}
@@ -181,6 +189,9 @@ func Serve(opts Options) error {
 	}
 	if s.stateDir != "" {
 		fmt.Fprintf(os.Stderr, "state: incidents and audit log persist in %s\n", s.stateDir)
+	}
+	if s.webhookURL != "" {
+		fmt.Fprintf(os.Stderr, "webhook: will POST repair_held events to %s\n", s.webhookURL)
 	}
 	if useTLS && opts.SelfSignedDir != "" {
 		fmt.Fprintf(os.Stderr, "tls: self-signed certificate in %s (browsers will ask you to accept it once)\n", opts.SelfSignedDir)
@@ -249,6 +260,9 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/incidents", s.auth(s.incidents))
 	mux.HandleFunc("/api/v1/incidents/", s.auth(s.incident))
 	mux.HandleFunc("/api/v1/compile", s.auth(s.compile))
+	mux.HandleFunc("/api/v1/ingest", s.auth(s.ingestHandler))
+	mux.HandleFunc("/api/v1/classes", s.auth(s.classesHandler))
+	mux.HandleFunc("/api/v1/status", s.auth(s.statusHandler))
 	mux.HandleFunc("/api/v1/audit", s.auth(s.auditLog))
 	mux.HandleFunc("/api/v1/fixtures", s.auth(s.fixtures))
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
