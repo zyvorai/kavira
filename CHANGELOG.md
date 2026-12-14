@@ -7,6 +7,7 @@
 - **Webhook on repair_held.** `kavira serve -webhook URL` (or `KAVIRA_WEBHOOK_URL`) POSTs a small JSON payload (`event`, `id`, `class`, `service`, `verdict`, `at`, `exact_replay: false`) when execution confirms a repair. Best-effort, non-blocking, stdlib only. Failures are logged and never fail the request. Never claims a root cause.
 - **Ingest API.** `POST /api/v1/ingest` (authenticated) accepts raw text and returns a draft EvidenceBundle + notes. Same helpers as the CLI. The draft is a proposal only; still requires review and compile. Never claims a root cause or a verdict.
 - **Classes API.** `GET /api/v1/classes` (authenticated) returns the list of supported incident classes in display order. Useful for the console when building or filtering bundles.
+- **Status endpoint.** `GET /api/v1/status` (authenticated) reports which optional features are enabled on this server (`persistent_state`, `webhook`, `ingest`, `classes`, `demo_gate`). Never claims a verdict.
 
 ## 0.2.0 — 2026-12-07
 
