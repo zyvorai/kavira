@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Persistent state.** `kavira serve -state-dir DIR` (or `KAVIRA_STATE_DIR`) writes incidents and the hash-chained audit log to `DIR/state.json` (stdlib only, atomic rename, mode 0600). Restart reloads it. Seed fixtures are added only when their ID is not already present. The store is bounded to 500 incidents (oldest dropped first). Empty directory means the previous in-memory behaviour. No new dependencies.
+- **Evidence ingest helpers.** `kavira ingest -f log.txt` (or stdin) turns common raw text (OOMKilled, timeout, disk full language) into a draft EvidenceBundle JSON via `internal/ingest`. The draft is a proposal only; class, limits and workload still need review before compile. Stdlib only. Never claims a root cause or a verdict.
 
 ## 0.2.0 — 2026-12-07
 

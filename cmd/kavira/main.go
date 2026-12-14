@@ -19,6 +19,7 @@ import (
 	"github.com/zyvorai/kavira/internal/bundle"
 	"github.com/zyvorai/kavira/internal/compiler"
 	"github.com/zyvorai/kavira/internal/confidence"
+	"github.com/zyvorai/kavira/internal/ingest"
 	"github.com/zyvorai/kavira/internal/minimize"
 	"github.com/zyvorai/kavira/internal/postmortem"
 )
@@ -50,6 +51,8 @@ func main() {
 		os.Exit(runServe(os.Args[2:]))
 	case "healthcheck":
 		os.Exit(runHealthcheck(os.Args[2:]))
+	case "ingest":
+		os.Exit(runIngest(os.Args[2:]))
 	case "version", "-v", "--version":
 		fmt.Println("kavira v" + version)
 		return
@@ -71,6 +74,7 @@ func usage() {
   kavira minimize -f examples/config-regression.json -o minimal.json
   kavira postmortem -f examples/oom.json -o postmortem.md
   kavira export -f examples/oom.json -o repairs
+  kavira ingest -f log.txt          # draft bundle from raw text (stdout)
   kavira serve -addr :8080
   kavira serve -addr :8080 -state-dir ~/.kavira/state
   kavira serve -addr :8443 -tls-self-signed ~/.kavira/tls -tls-host 203.0.113.7
@@ -78,6 +82,34 @@ func usage() {
 
 Execution decides. The proposer is not a verdict. Exact replay is not claimed.
 `)
+}
+
+// runIngest turns raw text into a draft EvidenceBundle JSON. The draft is a
+// proposal only; it must still be reviewed and compiled.
+func runIngest(args []string) int {
+	fs := flag.NewFlagSet("ingest", flag.ExitOnError)
+	file := fs.String("f", "", "raw text file (or - for stdin)")
+	_ = fs.Parse(args)
+	var raw []byte
+	var err error
+	if *file == "" || *file == "-" {
+		raw, err = io.ReadAll(os.Stdin)
+	} else {
+		raw, err = os.ReadFile(*file)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	d := ingest.FromText(string(raw))
+	out, err := d.ToJSON()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Println(string(out))
+	fmt.Fprintln(os.Stderr, d.String())
+	return 0
 }
 
 func runCompile(args []string) int {
