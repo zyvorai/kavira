@@ -76,7 +76,7 @@ func usage() {
   kavira export -f examples/oom.json -o repairs
   kavira ingest -f log.txt          # draft bundle from raw text (stdout)
   kavira serve -addr :8080
-  kavira serve -addr :8080 -state-dir ~/.kavira/state
+  kavira serve -addr :8080 -state-dir ~/.kavira/state -webhook https://example.com/hook
   kavira serve -addr :8443 -tls-self-signed ~/.kavira/tls -tls-host 203.0.113.7
   kavira healthcheck -url http://127.0.0.1:8080/api/v1/health
 
@@ -368,8 +368,9 @@ func runServe(args []string) int {
 	self := fs.String("tls-self-signed", "", "directory for a generated, reused self-signed certificate; serve HTTPS")
 	hosts := fs.String("tls-host", "", "comma-separated extra hostnames/IPs the self-signed certificate must cover")
 	stateDir := fs.String("state-dir", "", "directory for persistent incidents and audit log (also KAVIRA_STATE_DIR)")
+	webhook := fs.String("webhook", "", "URL to POST when a repair is confirmed (also KAVIRA_WEBHOOK_URL)")
 	_ = fs.Parse(args)
-	opts := api.Options{Addr: *addr, CertFile: *cert, KeyFile: *key, SelfSignedDir: *self, StateDir: *stateDir}
+	opts := api.Options{Addr: *addr, CertFile: *cert, KeyFile: *key, SelfSignedDir: *self, StateDir: *stateDir, WebhookURL: *webhook}
 	if *hosts != "" {
 		opts.Hosts = strings.Split(*hosts, ",")
 	}
