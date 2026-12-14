@@ -49,6 +49,7 @@ type Server struct {
 	demoGate     bool
 	defaultKey   bool
 	secureCookie bool
+	stateDir     string // empty = in-memory only
 	// heavy admits one repeat/minimize run at a time; they really execute workloads.
 	heavy chan struct{}
 }
@@ -70,6 +71,10 @@ type Audit struct {
 }
 
 func New() *Server {
+	return newWithDir(persistDir())
+}
+
+func newWithDir(dir string) *Server {
 	key := os.Getenv("KAVIRA_SESSION_KEY")
 	usingDefaultKey := key == ""
 	if usingDefaultKey {
@@ -87,7 +92,17 @@ func New() *Server {
 		demoGate:     password == defaultPassword,
 		defaultKey:   usingDefaultKey,
 		secureCookie: os.Getenv("KAVIRA_COOKIE_SECURE") == "1",
+		stateDir:     dir,
 		heavy:        make(chan struct{}, 1),
+	}
+	if dir != "" {
+		if st, err := loadState(dir); err == nil {
+			s.reports = st.Reports
+			s.bundles = st.Bundles
+			s.audit = st.Audit
+		} else {
+			fmt.Fprintf(os.Stderr, "warning: could not load state from %s: %v (starting empty)\n", dir, err)
+		}
 	}
 	s.seed()
 	return s
@@ -107,6 +122,10 @@ func (s *Server) seed() {
 		if err != nil {
 			continue
 		}
+		// Do not overwrite an incident that was already persisted.
+		if _, exists := s.reports[b.ID]; exists {
+			continue
+		}
 		s.store(b, compiler.Compile(b), "seed")
 	}
 }
@@ -124,6 +143,11 @@ func (s *Server) store(b bundle.Bundle, rep compiler.Report, action string) {
 		At: time.Now().UTC().Format(time.RFC3339), Action: action, ID: rep.ID,
 		Verdict: rep.Verdict, Prev: prev, Hash: hex.EncodeToString(sum[:]),
 	})
+	if s.stateDir != "" {
+		if err := saveState(s.stateDir, s.reports, s.bundles, s.audit); err != nil {
+			fmt.Fprintf(os.Stderr, "warning: could not save state to %s: %v\n", s.stateDir, err)
+		}
+	}
 }
 
 // Listen serves plain HTTP until SIGINT or SIGTERM, then shuts down gracefully.
@@ -135,7 +159,11 @@ func Serve(opts Options) error {
 	if err != nil {
 		return err
 	}
-	s := New()
+	dir := opts.StateDir
+	if dir == "" {
+		dir = persistDir()
+	}
+	s := newWithDir(dir)
 	if useTLS {
 		s.secureCookie = true // never send the session cookie over plain HTTP when we terminate TLS
 	}
@@ -150,6 +178,9 @@ func Serve(opts Options) error {
 	}
 	if strings.HasPrefix(addr, ":") {
 		fmt.Fprintf(os.Stderr, "open %s://127.0.0.1%s\n", scheme, addr)
+	}
+	if s.stateDir != "" {
+		fmt.Fprintf(os.Stderr, "state: incidents and audit log persist in %s\n", s.stateDir)
 	}
 	if useTLS && opts.SelfSignedDir != "" {
 		fmt.Fprintf(os.Stderr, "tls: self-signed certificate in %s (browsers will ask you to accept it once)\n", opts.SelfSignedDir)

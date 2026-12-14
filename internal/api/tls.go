@@ -133,6 +133,7 @@ type Options struct {
 	KeyFile       string
 	SelfSignedDir string   // generate and reuse a self-signed pair here
 	Hosts         []string // extra names/IPs the self-signed certificate must cover
+	StateDir      string   // directory for persistent incidents and audit log (empty = in-memory only)
 }
 
 func (o *Options) resolveTLS() (bool, error) {
