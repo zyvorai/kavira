@@ -134,6 +134,7 @@ type Options struct {
 	SelfSignedDir string   // generate and reuse a self-signed pair here
 	Hosts         []string // extra names/IPs the self-signed certificate must cover
 	StateDir      string   // directory for persistent incidents and audit log (empty = in-memory only)
+	WebhookURL    string   // optional POST target when a repair is confirmed (also KAVIRA_WEBHOOK_URL)
 }
 
 func (o *Options) resolveTLS() (bool, error) {
