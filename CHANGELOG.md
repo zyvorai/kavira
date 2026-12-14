@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Docs.** Added [docs/proposals/0002-kavira-feature-roadmap.md](docs/proposals/0002-kavira-feature-roadmap.md): ranked plan for v0.3+ covering persistent state, evidence ingestion helpers, optional model-proposed hypotheses, repair_held webhooks, and selective new classes. All items preserve execution-is-the-verdict, zero dependencies, and the existing honesty boundaries.
+
 ## 0.2.0 — 2026-12-07
 
 - **Four new incident classes**, each a compiler template plus a loopback runner (no root, no network beyond `127.0.0.1`), with examples and equal console fixtures: `dns_failure` (UDP stub resolver, latency, NXDOMAIN, timeout, retries, cache), `certificate_expiry` (throwaway certificates, real TLS handshakes on a virtual clock, rotation window), `connection_pool_exhaustion` (bounded pool of real connections, optional leak) and `retry_storm` (capacity-limited server, synchronized retries, jitter with a cap). Arms run in order and the first that held is the repair; otherwise `repair_failed` with no package. Copy says reconstructed, `exact_replay` stays false. Details, determinism and rejected ideas (goroutine and fd exhaustion): `docs/CLASSES.md`.
