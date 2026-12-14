@@ -260,6 +260,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/api/v1/incidents", s.auth(s.incidents))
 	mux.HandleFunc("/api/v1/incidents/", s.auth(s.incident))
 	mux.HandleFunc("/api/v1/compile", s.auth(s.compile))
+	mux.HandleFunc("/api/v1/ingest", s.auth(s.ingestHandler))
 	mux.HandleFunc("/api/v1/audit", s.auth(s.auditLog))
 	mux.HandleFunc("/api/v1/fixtures", s.auth(s.fixtures))
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
