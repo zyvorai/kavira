@@ -23,7 +23,7 @@ const maxPersistedIncidents = 500
 type state struct {
 	Reports map[string]compiler.Report `json:"reports"`
 	Bundles map[string]bundle.Bundle   `json:"bundles"`
-	Audit   []Audit                     `json:"audit"`
+	Audit   []Audit                    `json:"audit"`
 }
 
 // persistDir returns the directory used for persistence, or "" when disabled.

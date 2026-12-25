@@ -4,7 +4,6 @@
 package api
 
 import (
-	"encoding/json"
 	"io"
 	"net/http"
 

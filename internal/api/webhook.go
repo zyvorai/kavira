@@ -24,12 +24,12 @@ func fireWebhook(url string, b bundle.Bundle, rep compiler.Report) {
 		return
 	}
 	payload := map[string]any{
-		"event":    "repair_held",
-		"id":       rep.ID,
-		"class":    b.Class,
-		"service":  b.Service,
-		"verdict":  rep.Verdict,
-		"at":       time.Now().UTC().Format(time.RFC3339),
+		"event":        "repair_held",
+		"id":           rep.ID,
+		"class":        b.Class,
+		"service":      b.Service,
+		"verdict":      rep.Verdict,
+		"at":           time.Now().UTC().Format(time.RFC3339),
 		"exact_replay": false,
 	}
 	raw, err := json.Marshal(payload)

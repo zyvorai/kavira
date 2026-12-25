@@ -15,12 +15,12 @@ func (s *Server) statusHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"product":         "kavira",
-		"exact_replay":    false,
+		"product":          "kavira",
+		"exact_replay":     false,
 		"persistent_state": s.stateDir != "",
-		"webhook":         s.webhookURL != "",
-		"ingest":          true,
-		"classes":         true,
-		"demo_gate":       s.demoGate,
+		"webhook":          s.webhookURL != "",
+		"ingest":           true,
+		"classes":          true,
+		"demo_gate":        s.demoGate,
 	})
 }

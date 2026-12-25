@@ -39,12 +39,12 @@ import (
 var fixtureFS embed.FS
 
 type Server struct {
-	mu         sync.Mutex
-	reports    map[string]compiler.Report
-	bundles    map[string]bundle.Bundle
-	audit      []Audit
-	key        []byte
-	password   string
+	mu       sync.Mutex
+	reports  map[string]compiler.Report
+	bundles  map[string]bundle.Bundle
+	audit    []Audit
+	key      []byte
+	password string
 	// demoGate is true while the documented default password is in use.
 	demoGate     bool
 	defaultKey   bool
