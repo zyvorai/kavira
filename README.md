@@ -10,6 +10,8 @@
 
 </div>
 
+<p align="center"><b>Do not argue about the root cause. Reproduce it.</b></p>
+
 KAVIRA compiles captured production evidence into an isolated reproducer, one-factor experiments, and a repair package. The proposer lists competing explanations. Execution decides whether the failure reproduces and whether the repair holds. Exact replay is not claimed.
 
 ![KAVIRA console: compile an example, then walk evidence, experiments, and repairs](docs/ux/kavira-demo.gif)
@@ -35,14 +37,54 @@ Prebuilt binaries are on the [releases page](https://github.com/zyvorai/kavira/r
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Eight incident classes** | Container OOM, network timeout, configuration regression, disk pressure, DNS failure, certificate expiry, pool exhaustion and retry storm, on loopback without root. [Classes](docs/CLASSES.md) |
-| **A verdict from execution** | `not_reproduced`, `repair_failed`, `repair_held` or `unsupported`. No repair package is invented for a symptom that does not reproduce. |
-| **Repair package** | Patch, regression test, measurements and reproduction instructions, only if the repair holds. |
-| **Deeper analysis** | Reproduction rate, input minimizing, a postmortem draft and a `regress.sh` export. [Analysis](docs/ANALYSIS.md) |
-| **Console and API** | A web console with a hash-chained audit log, and a JSON API. [Guide](docs/guide.md#api) |
-| **One static binary** | The console is embedded; HTTPS is built in. |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Eight incident classes**
+
+Container OOM, network timeout, configuration regression, disk pressure, DNS failure, certificate expiry, pool exhaustion and retry storm, on loopback without root. [Classes](docs/CLASSES.md)
+
+</td>
+<td width="33%" valign="top">
+
+**A verdict from execution**
+
+`not_reproduced`, `repair_failed`, `repair_held` or `unsupported`. No repair package is invented for a symptom that does not reproduce.
+
+</td>
+<td width="33%" valign="top">
+
+**Repair package**
+
+Patch, regression test, measurements and reproduction instructions, only if the repair holds.
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Deeper analysis**
+
+Reproduction rate, input minimizing, a postmortem draft and a `regress.sh` export. [Analysis](docs/ANALYSIS.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Console and API**
+
+A web console with a hash-chained audit log, and a JSON API. [Guide](docs/guide.md#api)
+
+</td>
+<td width="33%" valign="top">
+
+**One static binary**
+
+The console is embedded; HTTPS is built in.
+
+</td>
+</tr>
+</table>
 
 ## How it works
 
