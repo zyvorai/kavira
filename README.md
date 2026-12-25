@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/kavira-banner-dark.png">
-  <img src="docs/social/kavira-banner-light.png" width="840" alt="KAVIRA: turn outages into reproducible tests. Execution is the verdict.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="KAVIRA: turn outages into reproducible tests. Execution is the verdict.">
 
 [![CI](https://github.com/zyvorai/kavira/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/kavira/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/kavira?label=release&color=0071e3)](https://github.com/zyvorai/kavira/releases)
