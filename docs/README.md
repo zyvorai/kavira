@@ -24,3 +24,24 @@ make demo                        # docs/ux/kavira-demo.gif (needs playwright-cor
 `scripts/e2e.cjs` and `scripts/demo.cjs` find Playwright through a local install or `KAVIRA_PW_PATH=<dir containing playwright-core>`.
 
 GitHub's **social preview** is uploaded by hand: Settings → General → Social preview → `docs/social/kavira-hero-dark.jpg`. The `og:image` the console and the site serve points at the Pages copy of the same file.
+---
+
+## 💎 Gratitude / شکرگزاری
+
+**بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ**
+
+> «الحمدلله برای بودنم؛  
+> الحمدلله برای خانواده‌ام؛  
+> الحمدلله برای سلامتی و آرامشم؛  
+> الحمدلله برای روزی و برکتم؛  
+> الحمدلله برای دانایی و توانایی‌ام؛  
+> الحمدلله برای فرصت‌های آشکار و پنهان؛  
+> الحمدلله برای امروزی که هدیه زندگی است؛  
+> و الحمدلله برای فردایی که با امید به استقبالش می‌روم.»
+
+**Kavira** ساخته شد تا **ارزش** خلق کند — نه فقط کد.  
+با شکرگزاری، با اخلاق، با عشق به انسان‌ها. 🌾✨
+
+---
+
+**الْحَمْدُ لِلَّهِ عَلَى كُلِّ نِعْمَةٍ**
