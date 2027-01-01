@@ -40,6 +40,13 @@ func RunOOM(w bundle.Workload, limit int64, hold bool) Result {
 	if w.Requests < 1 {
 		w.Requests = 1
 	}
+	// Bundle validation enforces the same limits; they are repeated where memory is allocated.
+	if w.Requests > bundle.MaxRequests {
+		return overLimit(w.Requests)
+	}
+	if w.BytesPerRequest > bundle.MaxWorkloadBytes {
+		return overLimit(w.Requests)
+	}
 	samples := make([]time.Duration, 0, w.Requests)
 	var held [][]byte
 	var used, peak int64
@@ -88,6 +95,9 @@ func RunOOM(w bundle.Workload, limit int64, hold bool) Result {
 func RunNetwork(n bundle.NetworkCondition) Result {
 	if n.Attempts < 1 {
 		n.Attempts = 1
+	}
+	if n.Attempts > bundle.MaxNetAttempts || n.ResponseBytes > bundle.MaxResponseBytes {
+		return overLimit(n.Attempts)
 	}
 	attempts := n.Attempts
 	size := responseSize(n)
@@ -177,10 +187,15 @@ func networkDetail(n bundle.NetworkCondition, failures, attempts int) string {
 }
 
 func responseSize(n bundle.NetworkCondition) int {
-	if n.ResponseBytes >= 2 {
+	if n.ResponseBytes >= 2 && n.ResponseBytes <= bundle.MaxResponseBytes {
 		return n.ResponseBytes
 	}
 	return 2
+}
+
+// overLimit is the result for a condition larger than the runners accept: nothing is executed.
+func overLimit(attempts int) Result {
+	return Result{Failures: attempts, Attempts: attempts, Detail: "condition exceeds the runner limits; not executed"}
 }
 
 func handle(conn net.Conn, n bundle.NetworkCondition, i int) {

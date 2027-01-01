@@ -25,6 +25,9 @@ import (
 // that lands next to a service-time boundary can flip. Failure counts are exact for the unjittered
 // case when service_ms is well below backoff_ms.
 func RunRetry(r bundle.RetryCondition) Result {
+	if r.Clients > bundle.MaxRetryClients {
+		return overLimit(r.Clients)
+	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return Result{Attempts: r.Clients, Failures: r.Clients, Detail: err.Error()}

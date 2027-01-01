@@ -36,6 +36,9 @@ func RunDNS(d bundle.DNSCondition) Result {
 	if d.Lookups < 1 {
 		d.Lookups = 1
 	}
+	if d.Lookups > bundle.MaxDNSLookups {
+		return overLimit(d.Lookups)
+	}
 	if d.Names < 1 || d.Names > d.Lookups {
 		d.Names = d.Lookups
 	}
