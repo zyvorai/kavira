@@ -26,6 +26,15 @@ import (
 // Timing-dependent: a request waits for service_ms-sized slots, so a run that sits near
 // acquire_timeout_ms is flaky. Failures are counted per request, never sampled.
 func RunPool(p bundle.PoolCondition) Result {
+	if p.PoolSize > bundle.MaxPoolSize {
+		return overLimit(p.Clients)
+	}
+	if p.Clients > bundle.MaxPoolClients {
+		return overLimit(p.Clients)
+	}
+	if p.RequestsPerClient > bundle.MaxPoolRequests {
+		return overLimit(p.Clients)
+	}
 	total := p.Clients * p.RequestsPerClient
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

@@ -214,8 +214,9 @@ export async function incident(ctx, route) {
   }
   const i = data.incident;
   ctx.current = i;
-  const body = { evidence, experiments, repairs, analyze }[route.tab];
-  if (!body) return { html: notFound("Unknown section.") };
+  // A Map: the tab comes from the URL and must not reach Object.prototype members.
+  const body = new Map([["evidence", evidence], ["experiments", experiments], ["repairs", repairs], ["analyze", analyze]]).get(route.tab);
+  if (typeof body !== "function") return { html: notFound("Unknown section.") };
   return { html: h`${incidentHead(i, route.tab)}${body(i, data.bundle)}`, incident: i };
 }
 
