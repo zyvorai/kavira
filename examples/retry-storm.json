@@ -15,7 +15,7 @@
     "clients": 24,
     "capacity": 4,
     "service_ms": 20,
-    "backoff_ms": 40,
+    "backoff_ms": 80,
     "backoff_cap_ms": 0,
     "jitter_percent": 0,
     "max_retries": 4,

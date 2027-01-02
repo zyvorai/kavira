@@ -49,8 +49,7 @@ func RunRetry(r bundle.RetryCondition) Result {
 			go func() {
 				defer srv.Done()
 				defer conn.Close()
-				if inflight.Add(1) > int64(r.Capacity) {
-					inflight.Add(-1)
+				if !admit(&inflight, int64(r.Capacity)) {
 					rejected.Add(1)
 					_, _ = conn.Write([]byte("no"))
 					return
@@ -107,6 +106,20 @@ func RunRetry(r bundle.RetryCondition) Result {
 		Detail: fmt.Sprintf("clients=%d capacity=%d service=%dms backoff=%dms cap=%dms jitter=%d%% max_retries=%d requests_sent=%d rejected=%d gave_up=%d/%d",
 			r.Clients, r.Capacity, r.ServiceMs, r.BackoffMs, r.BackoffCapMs, r.JitterPercent, r.MaxRetries, attempts.Load(), rejected.Load(), f, r.Clients),
 		Passed: f == 0,
+	}
+}
+
+// admit takes a slot when one is free. A rejected request never counts against capacity, not even
+// briefly, so it cannot turn away a request that arrives just as a slot is released.
+func admit(inflight *atomic.Int64, capacity int64) bool {
+	for {
+		n := inflight.Load()
+		if n >= capacity {
+			return false
+		}
+		if inflight.CompareAndSwap(n, n+1) {
+			return true
+		}
 	}
 }
 
