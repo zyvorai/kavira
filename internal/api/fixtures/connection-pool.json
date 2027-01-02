@@ -13,10 +13,10 @@
   },
   "pool": {
     "pool_size": 4,
-    "acquire_timeout_ms": 40,
+    "acquire_timeout_ms": 90,
     "clients": 12,
     "requests_per_client": 3,
-    "service_ms": 30,
+    "service_ms": 60,
     "leak_every": 0,
     "expected_max_p99_ms": 500
   }

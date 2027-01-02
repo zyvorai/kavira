@@ -170,7 +170,7 @@ func TestPoolTable(t *testing.T) {
 }
 
 func TestRetryJitterSpreadsTheHerd(t *testing.T) {
-	storm := bundle.RetryCondition{Clients: 24, Capacity: 4, ServiceMs: 20, BackoffMs: 40, MaxRetries: 4}
+	storm := bundle.RetryCondition{Clients: 24, Capacity: 4, ServiceMs: 20, BackoffMs: 80, MaxRetries: 4}
 	res := RunRetry(storm)
 	// Without jitter every wave admits exactly Capacity clients: 5 waves * 4 = 20 served, 4 give up.
 	if res.Failures != 4 {
